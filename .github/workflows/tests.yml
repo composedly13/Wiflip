@@ -1,0 +1,38 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: composedly13/ESP32-CSI-RippleSign
+          path: ripplesign-repo
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: pip install -r ripplesign-repo/requirements.txt playwright && playwright install --with-deps chromium
+      - run: npm ci
+      - run: python3 tests/make_cases.py ripplesign-repo cases.json
+      - run: node tests/compare.mjs cases.json
+      - run: python3 build.py
+      - run: python3 tests/test_page.py cases.json
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.4.1
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - shell: bash
+        run: . $IDF_PATH/export.sh && cd firmware && idf.py build

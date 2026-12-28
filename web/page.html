@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does your router flip like a coin?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{--ink:#17150D;--ground:#FFD23F}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 20px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:1280px;min-height:100vh;margin:auto;padding:44px clamp(20px,4vw,52px) 32px;display:flex;flex-direction:column;gap:32px}
+.top{display:flex;flex-wrap:wrap;gap:48px;align-items:center;align-content:center;flex-grow:1}
+.words{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
+.board{flex:1 1 520px;min-width:0}
+h1{margin:0;font-size:clamp(44px,6vw,80px);line-height:.98;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+p{margin:0;max-width:500px}
+svg{display:block;width:100%;height:auto}
+circle{stroke:var(--ink);stroke-width:2.5}
+circle.none{fill:transparent;stroke-opacity:.25}
+circle.dim{fill:#B5932A;stroke-opacity:.4}
+circle.a{fill:var(--ink)}
+circle.b{fill:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+button{min-height:56px;padding:0 28px;border:2.5px solid var(--ink);border-radius:28px;background:var(--ink);color:#fff;font:600 19px 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
+button.plain{background:transparent;color:var(--ink)}
+button:hover{background:#3A3520}button.plain:hover{background:#F2C02B}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+form{display:flex;flex-direction:column;gap:16px;width:min(100%,400px)}
+label{display:flex;flex-direction:column;gap:6px;font-size:17px;font-weight:600}
+input{height:54px;padding:0 16px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:400 19px 'Bricolage Grotesque',system-ui,sans-serif;width:100%}
+#problem{padding:14px 18px;background:#fff;border:2.5px solid var(--ink);border-radius:12px;font-size:18px}
+#numbers{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;margin-top:22px}
+#rate{font-size:72px;line-height:1;font-weight:800;letter-spacing:-.03em}
+#coin{flex:1 1 260px;font-size:21px;line-height:1.35}
+.sides{display:flex;flex-wrap:wrap;gap:10px 28px;width:100%;margin-top:6px;font-size:17px;font-weight:600}
+.sides span{display:flex;align-items:center;gap:10px}
+.sides i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);background:#fff}
+.sides .ink{background:var(--ink)}
+#shapes{border-top:2.5px solid var(--ink);padding-top:24px}
+#shapes h2{margin:0 0 4px;font-size:26px;font-weight:800;letter-spacing:-.02em}
+#shapes p{max-width:760px;margin-bottom:18px}
+.ends{display:flex;justify-content:space-between;font-size:16px;margin-top:6px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 40px;font-size:16px}
+footer a{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div class="words" aria-live="polite">
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <div id="problem" role="alert" hidden></div>
+    <div class="row" data-step="home"><button id="connect">Connect your board</button><button class="plain" data-example>See an example</button></div>
+    <div data-step="browser" class="words"><p><strong>This browser cannot talk to a USB board.</strong> Open this page in Chrome or Edge on a computer.</p><button class="plain" data-example>See an example</button></div>
+    <div class="row" data-step="install"><button id="install">Install and continue</button><button id="skip" class="plain">Not this board</button></div>
+    <form id="form" data-step="wifi" autocomplete="off">
+      <label>Network name<input id="ssid" required autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label>Password<input id="password" type="password" autocomplete="off" placeholder="Empty for an open network"></label>
+      <div class="row"><button>Start the check</button></div>
+    </form>
+    <div class="row" data-step="measure" id="stepMeasure"><button id="cancel" class="plain">Cancel</button><strong id="left"></strong></div>
+    <div data-step="result" class="words">
+      <div id="share" class="row"><label>Router model, for the copied text<input id="model" autocomplete="off" placeholder="My router"></label></div>
+      <div class="row"><button id="again"></button><button id="copy" class="plain">Copy result</button></div>
+    </div>
+  </div>
+  <div class="board">
+    <svg id="dots" viewBox="0 0 800 400" role="img" aria-label="The last 200 Wi-Fi frames as dots: black for side A, white for side B"></svg>
+    <div data-step="result"><div id="numbers"><span id="rate"></span><span id="coin"></span><div class="sides"><span><i class="ink"></i><b id="sideA"></b></span><span><i></i><b id="sideB"></b></span></div></div></div>
+  </div>
+</div>
+<section data-step="result"><div id="shapes">
+  <h2>The two sides</h2>
+  <p>Average signal strength across the channel. Solid is side A, dashed is side B. When the router flips, the hills and valleys trade places.</p>
+  <svg viewBox="0 0 800 220" role="img" aria-label="Average shape of side A and side B"><path d="M0 218H800" stroke="#17150D" stroke-width="1.5"/><path id="lineA" fill="none" stroke="#17150D" stroke-width="4" stroke-linejoin="round"/><path id="lineB" fill="none" stroke="#17150D" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7"/></svg>
+  <div class="ends"><span>Low end of the channel</span><span>High end</span></div>
+</div></section>
+<footer><span data-step="result" id="basis"></span><span data-step="home browser install wifi measure busy">Works with ESP32-S3 boards. The signal stays on your computer.</span><a href="https://github.com/composedly13/ESP32-CSI-RippleSign">Why this happens</a></footer>
+</main>
+<script type="application/json" id="firmware">/*FIRMWARE*/</script>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>

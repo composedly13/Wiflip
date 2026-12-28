@@ -1,0 +1,58 @@
+# routerflip
+
+Does your router flip like a coin?
+
+Some Wi-Fi routers change the shape of their signal at random from one frame to the next. A motion sensor that works
+with Wi-Fi can mistake that for a person, even in an empty room. This tool measures it: plug an ESP32-S3 into a
+computer, open one page, and get the answer in under a minute.
+
+**Status:** early test version.
+
+## Use it
+
+You need an ESP32-S3 board that you can spare, a USB cable, and Chrome or Edge on a computer. Safari and Firefox cannot
+talk to the board.
+
+1. Build the page (below) and open `dist/routerflip.html`.
+2. **Connect your board** and pick it from the list.
+3. **Install and continue.** This replaces the program on the board. It is needed once.
+4. Enter the name and password of the router's **2.4 GHz** network, and start the check.
+
+The name and password go to the board over the cable. They stay in its memory, are never written to its flash, and are
+wiped when the check ends. The recorded signal stays on your computer.
+
+## What it measures
+
+A router with two transmit chains leaves a ripple across the Wi-Fi channel. If the relative sign of the two chains
+changes, the ripple moves by half a period: hills and valleys trade places. The board pings the router 100 times a
+second and records the channel estimate (CSI) of every reply. The page fits the ripple of each frame and counts how
+often neighbouring frames are on different sides. If a frame is on side A with probability *p* and every frame is drawn
+at random, that share is 2*p*(1 − *p*).
+
+The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP32-CSI-RippleSign).
+
+## Build
+
+```bash
+npm ci
+python3 build.py          # writes dist/routerflip.html, one file with the page and the firmware
+```
+
+The firmware in `firmware/prebuilt` was built with ESP-IDF 5.4.1. To build it yourself:
+
+```bash
+cd firmware && idf.py build && cd .. && python3 build.py --fresh
+```
+
+## Layout
+
+```
+firmware/   ESP32-S3 program: joins the network, pings the router, sends the CSI amplitudes over USB
+web/        flip.js: the analysis; device.js: USB and installing; app.js, page.html: the page
+tests/      simulated frames checked against the RippleSign code, and the page run with a pretend board
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). The page contains [esptool-js](https://github.com/espressif/esptool-js) and the firmware
+contains [ESP-IDF](https://github.com/espressif/esp-idf), both by Espressif under the Apache License 2.0.
