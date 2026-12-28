@@ -76,7 +76,8 @@ function result(r, example) {
     for (const f of frames) rows.push([f.n, f.us, f.sch, f.fwi ? 1 : 0, ...f.a].join(','));
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([rows.join('\n') + '\n'], { type: 'text/csv' }));
-    link.download = 'routerflip-recording.csv';
+    const model = $('model').value.trim().replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^[-.]+|[-.]+$/g, '');
+    link.download = `routerflip-recording${model && '-' + model}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   };
@@ -149,6 +150,7 @@ async function measure(e) {
   if (new TextEncoder().encode(name).length > 32) { problem('A network name has at most 32 bytes.'); return; }
   if (password && password.length < 8) { problem('A Wi-Fi password has at least 8 characters.'); return; }
   stop(); frames = []; began = 0; fails = 0;
+  $('model').value = ''; // the next check may be of another router
   const mine = run;
   say('Joining your router.', 'Leave the board where it is and keep the room still.');
   show('measure'); $('left').textContent = '';

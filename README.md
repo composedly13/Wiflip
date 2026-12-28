@@ -13,7 +13,7 @@ computer, open one page, and get the answer in under a minute.
 You need an ESP32-S3 board that you can spare, a USB cable, and Chrome or Edge on a computer. Safari and Firefox cannot
 talk to the board.
 
-1. Build the page (below) and open `dist/routerflip.html`.
+1. Open **https://composedly13.github.io/routerflip/**, or build the page (below) and open `dist/routerflip.html`.
 2. **Connect your board** and pick it from the list.
 3. **Install and continue.** This replaces the program on the board. It is needed once.
 4. Enter the name and password of the router's **2.4 GHz** network, and start the check.
@@ -38,10 +38,11 @@ The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP
 | Campus access point (model not identified), measured with this tool, sitting still | 0% | steady |
 | The same, someone moving next to the board | 0% | steady |
 | SK Broadband router (model not read), two positions, partition walls in between | 0% and 0% | steady |
-| ipTIME AX1500R, measured with this tool | 46.1% | flips |
+| ipTIME AX1500R, measured with this tool, two checks at 40 MHz | 46.1% and 48.8% | flips |
+| The same at 20 MHz, with space-time coding (STBC) on and off | 48.1% and 47.1% | flips |
 | ipTIME AX2004T, stored [recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign) of someone walking | 43.1% | flips |
 
-The code of the paper gives 46.1% and 43.1% for the two routers that flip, counting neighbouring frames with a clear
+The code of the paper gives 46.1% for the first check of the AX1500R and 43.1% for the AX2004T, counting neighbouring frames with a clear
 ripple as this tool does. In the two recordings of the campus access point, movement turned the ripple by at most 18
 degrees between neighbouring clear frames; a flip turns it by about 180.
 
