@@ -37,13 +37,17 @@ The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP
 |---|---|---|
 | Campus access point (model not identified), measured with this tool, sitting still | 0% | steady |
 | The same, someone moving next to the board | 0% | steady |
-| ipTIME AX2004T, stored [recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign) of someone walking | 38.6% | flips |
+| SK Broadband router (model not read), two positions, partition walls in between | 0% and 0% | steady |
+| ipTIME AX1500R, measured with this tool | 46.1% | flips |
+| ipTIME AX2004T, stored [recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign) of someone walking | 43.1% | flips |
 
-The code of the paper gives 38.1% for the last one, counting neighbouring frames with a clear ripple as this tool does.
-Movement turned the ripple by at most 18 degrees between neighbouring clear frames; a flip turns it by about 180.
+The code of the paper gives 46.1% and 43.1% for the two routers that flip, counting neighbouring frames with a clear
+ripple as this tool does. In the two recordings of the campus access point, movement turned the ripple by at most 18
+degrees between neighbouring clear frames; a flip turns it by about 180.
 
-Not checked yet: this firmware together with a router that flips. The limits of the verdict (10% and more: flips, 2%
-and less: steady) are provisional.
+The two sides have no fixed name. If someone moves enough to shift the ripple by half a period, A and B trade places;
+the switching rate stays the same. The limits of the verdict (10% and more: flips, 2% and less: steady) are
+provisional.
 
 ## Build
 

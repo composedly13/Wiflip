@@ -22,7 +22,7 @@ def case(verdict, p, h2, sch, noise=0.03, n=4000, block=0, turn=0, weak=0):
     if block:
         s = (np.arange(n) // block) % 2 == 0
     angle = np.radians(turn) * np.sin(6 * np.pi * np.arange(n) / n)
-    h2 = np.where(np.arange(n) % 1000 < 1000 * weak, 0.1 * h2, h2)[:, None]
+    h2 = np.where(np.arange(n) % 1000 < 1000 * weak, 0.05 * h2, h2)[:, None]
     H = np.exp(0.8j) + np.where(s, 1, -1)[:, None] * h2 * np.exp(-2j * np.pi * k / 16) * np.exp(1j * angle)[:, None]
     H = H * (1 + 0.2 * np.cos(k / 20)) + noise * (rng.normal(size=(n, 64)) + 1j * rng.normal(size=(n, 64)))
     H[:, (abs(k) > 26) | (k == 0)] = 0

@@ -1,4 +1,4 @@
-import { analyse, parseFrame, SETTLE_S } from './flip.js';
+import { analyse, parseFrame, R2_MIN, SETTLE_S } from './flip.js';
 import { Device } from './device.js';
 import { exampleFrames } from './example.js';
 
@@ -19,13 +19,13 @@ const empty = () => paint(() => 'none');
 const paintSigns = (r) => {
   const from = Math.max(0, r.signs.length - 200);
   const judged = r.verdict !== 'noripple';
-  paint((i) => (from + i >= r.signs.length ? 'none' : !judged || r.r2s[from + i] < 0.7 ? 'dim' : r.signs[from + i] > 0 ? 'a' : 'b'));
+  paint((i) => (from + i >= r.signs.length ? 'none' : !judged || r.r2s[from + i] < R2_MIN ? 'dim' : r.signs[from + i] > 0 ? 'a' : 'b'));
 };
 const line = (v) => v.map((y, i) => (i ? 'L' : 'M') + (i * 800 / (v.length - 1)).toFixed(1) + ' ' + (215 - y * 200).toFixed(1)).join('');
 // Share of side A in 300 slices of the whole check, as black bars from the bottom
 function timeline(r) {
   const n = 300, a = new Array(n).fill(0), all = new Array(n).fill(0), t0 = r.t[0], len = r.t[r.t.length - 1] - t0 || 1;
-  r.signs.forEach((s, i) => { if (r.r2s[i] < 0.7) return; const k = Math.min(n - 1, Math.floor((r.t[i] - t0) / len * n)); all[k]++; if (s > 0) a[k]++; });
+  r.signs.forEach((s, i) => { if (r.r2s[i] < R2_MIN) return; const k = Math.min(n - 1, Math.floor((r.t[i] - t0) / len * n)); all[k]++; if (s > 0) a[k]++; });
   const bar = (h, k) => (h ? `M${(k * 800 / n).toFixed(2)} 60V${(60 - 60 * h).toFixed(1)}h${(800 / n + 0.2).toFixed(2)}V60z` : '');
   return [a.map((v, k) => bar(all[k] ? v / all[k] : 0, k)).join('') || 'M0 0', all.map((v, k) => bar(v ? 0 : 1, k)).join('') || 'M0 0'];
 }

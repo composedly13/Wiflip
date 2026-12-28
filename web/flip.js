@@ -1,5 +1,8 @@
 // The ripple analysis of the RippleSign paper (ripplesign/io.py and ripple.py), in JavaScript.
-export const SETTLE_S = 5, GAP_S = 0.1, CAL_S = 10, R2_MIN = 0.7;
+export const SETTLE_S = 5, GAP_S = 1, CAL_S = 10;
+// Frames that fit at least this well are judged. In a recording of a router that flips, the turn between neighbouring
+// frames was practically never between 45 and 135 degrees down to a fit of 0.5 (2 of about 7,200 pairs from 0.5 to 0.7).
+export const R2_MIN = 0.5;
 
 // "C,..." line -> { t (s), sch, fwi, a: 64 amplitudes in buffer order }, or null
 export function parseFrame(line) {
@@ -105,7 +108,7 @@ export function rippleSign(t, phase, r2, gap = GAP_S) {
  *   noripple   median R2 under 0.3: there is no ripple whose sign could be read
  *   unclear    a ripple is there, but fewer than half of the frames show it clearly
  *              (unless at least 200 clear pairs already show clean half turns: then it flips)
- * Only neighbouring pairs in which both frames fit with R2 >= 0.7 are counted. */
+ * Only neighbouring pairs in which both frames fit with R2 >= R2_MIN are counted. */
 export function analyse(frames) {
   const t = [];
   let wrap = 0;
