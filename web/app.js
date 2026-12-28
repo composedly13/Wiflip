@@ -103,7 +103,7 @@ async function connect() {
   try { await dev.choose(); } catch { return; } // the list was closed without a choice
   say('Looking at your board.', 'This takes a few seconds.');
   show('busy');
-  try { await dev.open(); } catch { home(); problem('The port could not be opened. Close other programs that use the board, such as a serial monitor, and try again.'); return; }
+  try { await dev.open(); } catch { home(); problem('The port could not be opened. Something else is using the board: close other tabs with this page and any serial monitor, unplug the board, plug it in again and retry.'); return; }
   if (await dev.hasFirmware()) { askWifi(); return; }
   say('Put the checker on this board?', 'This replaces the program that is on the board now. Use a spare one. It takes about 20 seconds.');
   show('install');
