@@ -31,6 +31,20 @@ at random, that share is 2*p*(1 − *p*).
 
 The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP32-CSI-RippleSign).
 
+## What has been checked
+
+| Signal | Neighbouring frames that switched | Result |
+|---|---|---|
+| Campus access point (model not identified), measured with this tool, sitting still | 0% | steady |
+| The same, someone moving next to the board | 0% | steady |
+| ipTIME AX2004T, stored [recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign) of someone walking | 38.6% | flips |
+
+The code of the paper gives 38.1% for the last one, counting neighbouring frames with a clear ripple as this tool does.
+Movement turned the ripple by at most 18 degrees between neighbouring clear frames; a flip turns it by about 180.
+
+Not checked yet: this firmware together with a router that flips. The limits of the verdict (10% and more: flips, 2%
+and less: steady) are provisional.
+
 ## Build
 
 ```bash

@@ -104,6 +104,7 @@ export function rippleSign(t, phase, r2, gap = GAP_S) {
  *   steady     at most 2%, and practically every clear frame on one side
  *   noripple   median R2 under 0.3: there is no ripple whose sign could be read
  *   unclear    a ripple is there, but fewer than half of the frames show it clearly
+ *              (unless at least 200 clear pairs already show clean half turns: then it flips)
  * Only neighbouring pairs in which both frames fit with R2 >= 0.7 are counted. */
 export function analyse(frames) {
   const t = [];
@@ -145,6 +146,7 @@ export function analyse(frames) {
   const p = clear ? clearPlus / clear : NaN, rate = pairs ? sw / pairs : NaN, r2med = median(r2), share = clear / s.length;
   let verdict;
   if (r2med < 0.3) verdict = 'noripple';
+  else if (pairs >= 200 && rate >= 0.1 && jump >= 150) verdict = 'flips'; // many clean half turns settle it, even if other frames are unclear
   else if (share < 0.5 || pairs < 50) verdict = 'unclear';
   else if (rate > 0.02) verdict = rate >= 0.1 ? 'flips' : 'sometimes';
   else verdict = Math.min(p, 1 - p) < 0.02 ? 'steady' : 'runs';
