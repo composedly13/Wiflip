@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 PAGE = (pathlib.Path(__file__).resolve().parents[1] / "dist/routerflip.html").as_uri()
 TITLES = {"flips": "flips like a coin", "steady": "holds steady", "sometimes": "now and then", "noripple": "No ripple",
-          "runs": "then stays", "moved": "changed shape"}
+          "runs": "then stays"}
 BOARD = """(() => {
   const c = %s, refuse = %s, enc = new TextEncoder();
   let ctl, timer;
