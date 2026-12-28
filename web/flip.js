@@ -1,5 +1,5 @@
 // The ripple analysis of the RippleSign paper (ripplesign/io.py and ripple.py), in JavaScript.
-export const SETTLE_S = 5, AXIS_WIN_S = 5, CAL_S = 10, R2_MIN = 0.7;
+export const SETTLE_S = 5, GAP_S = 0.1, CAL_S = 10, R2_MIN = 0.7;
 
 // "C,..." line -> { t (s), sch, fwi, a: 64 amplitudes in buffer order }, or null
 export function parseFrame(line) {
@@ -76,17 +76,23 @@ export function bestPeriod(X, max = 1500) {
   return best[0];
 }
 
-export function rippleSign(t, phase) {
+/* Side of every frame. The paper re-estimates the axis between the two sides every 5 s, which is enough in a still
+ * room. Here the axis follows the ripple from frame to frame (it is averaged over the last few clear frames), so that
+ * a person who moves shifts the axis and is not counted as a flip: movement turned the ripple by at most 18 degrees
+ * between neighbouring frames in our test, a flip turns it by about 180. */
+export function rippleSign(t, phase, r2, gap = GAP_S) {
   const s = new Int8Array(phase.length);
-  let i = 0, prev = null;
-  while (i < phase.length) {
-    const w = Math.floor((t[i] - t[0]) / AXIS_WIN_S);
-    let j = i, c = 0, q = 0;
-    while (j < phase.length && Math.floor((t[j] - t[0]) / AXIS_WIN_S) === w) { c += Math.cos(2 * phase[j]); q += Math.sin(2 * phase[j]); j++; }
-    let axis = Math.atan2(q, c) / 2;
-    if (prev !== null && Math.cos(axis - prev) < 0) axis += Math.PI;
-    prev = axis;
-    for (; i < j; i++) s[i] = Math.cos(phase[i] - axis) >= 0 ? 1 : -1;
+  let c = 0, q = 0, axis = null, side = 1, last = 0;
+  for (let i = 0; i < phase.length; i++) {
+    if (r2[i] < R2_MIN) { s[i] = side; continue; }
+    if (axis === null || (gap === 0 ? r2[i - 1] < R2_MIN : t[i] - last > gap)) { // start, or after a long unclear stretch: carry on with the same side
+      c = Math.cos(2 * phase[i]); q = Math.sin(2 * phase[i]);
+      axis = phase[i] + (side > 0 ? 0 : Math.PI);
+    } else side = Math.cos(phase[i] - axis) >= 0 ? 1 : -1;
+    c = 0.75 * c + 0.25 * Math.cos(2 * phase[i]); q = 0.75 * q + 0.25 * Math.sin(2 * phase[i]);
+    const next = Math.atan2(q, c) / 2;
+    axis = Math.cos(next - axis) >= 0 ? next : next + Math.PI;
+    s[i] = side; last = t[i];
   }
   return s;
 }
@@ -94,9 +100,8 @@ export function rippleSign(t, phase) {
 /* Everything the page shows. verdict:
  *   flips      the sign changes in at least 10% of the neighbouring frames
  *   sometimes  between 2% and 10%
- *   steady     at most 2%, and at least 98% of the clear frames on one side
- *   runs       at most 2%, but both sides occur: the ripple moved by about half a period and stayed there
- *   moved      the same, but the jump is not close to half a period, so it is a change of shape and not a flip
+ *   runs       at most 2%, but both sides hold at least 2% of the clear frames: flips, then stays
+ *   steady     at most 2%, and practically every clear frame on one side
  *   noripple   median R2 under 0.3: there is no ripple whose sign could be read
  *   unclear    a ripple is there, but fewer than half of the frames show it clearly
  * Only neighbouring pairs in which both frames fit with R2 >= 0.7 are counted. */
@@ -106,7 +111,10 @@ export function analyse(frames) {
   frames.forEach((f, i) => { if (i && f.us < frames[i - 1].us - 2 ** 31) wrap += 2 ** 32; t.push((f.us + wrap) / 1e6); });
   const X = normalize(frames);
   if (X.length < 50 || X[0].length < 20) return null;
-  const period = bestPeriod(X), { phase, r2 } = fitRipple(X, period), s = rippleSign(t, phase);
+  const period = bestPeriod(X), { phase, r2 } = fitRipple(X, period), rippleS = rippleSign(t, phase, r2);
+  const flipRate = (v) => { let m = 0, n = 0; for (let i = 1; i < v.length; i++) if (r2[i] >= R2_MIN && r2[i - 1] >= R2_MIN) { n++; if (v[i] !== v[i - 1]) m++; } return n ? m / n : 0; };
+  // A router that hardly flips: movement during unclear frames must not change the side either
+  const s = flipRate(rippleS) > 0.02 ? rippleS : rippleSign(t, phase, r2, 0);
   let plus = 0, cal = 0;
   for (let i = 0; i < s.length && t[i] - t[0] < CAL_S; i++) { cal++; if (s[i] > 0) plus++; }
   if (plus / cal < 0.5) for (let i = 0; i < s.length; i++) s[i] = -s[i];
@@ -122,30 +130,26 @@ export function analyse(frames) {
     }
     if (i && ok && r2[i - 1] >= R2_MIN && frames[i].n - frames[i - 1].n === 1) { pairs++; if (s[i] !== s[i - 1]) sw++; }
   }
-  // How far the ripple moves at a change of side, in degrees: up to 20 clear frames before against 20 after
-  const seq = [];
-  for (let i = 0; i < s.length; i++) if (r2[i] >= R2_MIN) seq.push(i);
+  // Size of the turn at each counted change, and how far the ripple wandered from its usual place (both in degrees)
+  const turn = (d) => Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) * 180 / Math.PI;
   const jumps = [];
-  for (let j = 1; j < seq.length; j++) {
-    if (s[seq[j]] === s[seq[j - 1]]) continue;
-    const mean = (from, step) => {
-      let c = 0, q = 0;
-      for (let k = from, m = 0; m < 20 && k >= 0 && k < seq.length && s[seq[k]] === s[seq[from]]; k += step, m++) { c += Math.cos(phase[seq[k]]); q += Math.sin(phase[seq[k]]); }
-      return Math.atan2(q, c);
-    };
-    const d = mean(j, 1) - mean(j - 1, -1);
-    jumps.push(Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) * 180 / Math.PI);
+  let c2 = 0, q2 = 0, far = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (r2[i] < R2_MIN) continue;
+    const own = phase[i] + (s[i] > 0 ? 0 : Math.PI);
+    c2 += Math.cos(own); q2 += Math.sin(own);
+    if (i && r2[i - 1] >= R2_MIN && s[i] !== s[i - 1]) jumps.push(turn(phase[i] - phase[i - 1]));
   }
-  const jump = jumps.length ? median(jumps) : null;
+  for (let i = 0; i < s.length; i++) if (r2[i] >= R2_MIN && turn(phase[i] + (s[i] > 0 ? 0 : Math.PI) - Math.atan2(q2, c2)) > 25) far++;
+  const jump = jumps.length ? median(jumps) : null, moved = clear > 0 && far / clear > 0.02;
   const p = clear ? clearPlus / clear : NaN, rate = pairs ? sw / pairs : NaN, r2med = median(r2), share = clear / s.length;
   let verdict;
   if (r2med < 0.3) verdict = 'noripple';
   else if (share < 0.5 || pairs < 50) verdict = 'unclear';
   else if (rate > 0.02) verdict = rate >= 0.1 ? 'flips' : 'sometimes';
-  else if (Math.min(p, 1 - p) < 0.02) verdict = 'steady';
-  else verdict = jump >= 135 ? 'runs' : 'moved';
+  else verdict = Math.min(p, 1 - p) < 0.02 ? 'steady' : 'runs';
   return {
-    verdict, period, rate, p, expected: 2 * p * (1 - p), r2: r2med, clear: share, frames: s.length, signs: s, r2s: r2, t, jump, changes: jumps.length,
+    verdict, period, rate, p, expected: 2 * p * (1 - p), r2: r2med, clear: share, frames: s.length, signs: s, r2s: r2, t, jump, moved, changes: jumps.length,
     plus: np ? shape.plus.map((v) => v / np) : null, minus: nm ? shape.minus.map((v) => v / nm) : null,
   };
 }

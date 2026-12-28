@@ -26,7 +26,8 @@ const line = (v) => v.map((y, i) => (i ? 'L' : 'M') + (i * 800 / (v.length - 1))
 function timeline(r) {
   const n = 300, a = new Array(n).fill(0), all = new Array(n).fill(0), t0 = r.t[0], len = r.t[r.t.length - 1] - t0 || 1;
   r.signs.forEach((s, i) => { if (r.r2s[i] < 0.7) return; const k = Math.min(n - 1, Math.floor((r.t[i] - t0) / len * n)); all[k]++; if (s > 0) a[k]++; });
-  return a.map((v, k) => (v ? `M${(k * 800 / n).toFixed(2)} 60V${(60 - 60 * v / all[k]).toFixed(1)}h${(800 / n + 0.2).toFixed(2)}V60z` : '')).join('') || 'M0 0';
+  const bar = (h, k) => (h ? `M${(k * 800 / n).toFixed(2)} 60V${(60 - 60 * h).toFixed(1)}h${(800 / n + 0.2).toFixed(2)}V60z` : '');
+  return [a.map((v, k) => bar(all[k] ? v / all[k] : 0, k)).join('') || 'M0 0', all.map((v, k) => bar(v ? 0 : 1, k)).join('') || 'M0 0'];
 }
 const pct = (x) => (100 * x >= 9.95 ? Math.round(100 * x) : (100 * x).toFixed(1)) + '%';
 
@@ -38,32 +39,32 @@ function problem(text) { $('problem').textContent = text; $('problem').hidden = 
 const RESULT = {
   flips: ['Your router flips like a coin.', 'The Wi-Fi signal keeps switching between two shapes, frame by frame. A sensor that compares frames can read this as movement, even in an empty room.'],
   sometimes: ['Your router flips now and then.', 'Most frames keep the same shape, and some switch. Run the check once more with nobody moving to see if it stays that way.'],
-  steady: ['Your router holds steady.', 'The signal has a ripple, and it stays on the same side. Nothing here would look like movement by itself.'],
+  steady: ['Your router holds steady.', 'The signal has a ripple, and it stays on the same side. The router does not add false movement here.'],
   runs: ['Your router flips, then stays.', 'The signal keeps one shape for a while and then switches to the mirrored one. Each switch can look like a short movement.'],
-  moved: ['The signal changed shape.', 'It did not switch between two mirrored shapes, so this is not a clean flip. Someone moving or the board being touched can do this. Keep still and check again.'],
   noripple: ['No ripple to flip.', 'The signal shows no clear ripple, so there is nothing that could switch sides. A router with one transmit antenna looks like this.'],
   unclear: ['Too unsettled to tell.', 'There is a ripple, but too few frames show it clearly. Move the board, keep the room still and check again.'],
 };
 function result(r, example) {
-  const judged = ['flips', 'sometimes', 'steady', 'runs', 'moved'].includes(r.verdict);
+  const judged = ['flips', 'sometimes', 'steady', 'runs'].includes(r.verdict);
   const like = r.verdict === 'flips' && Math.abs(r.rate - r.expected) > 0.1;
-  say(example ? 'This router flips like a coin.' : like ? 'Your router keeps flipping.' : RESULT[r.verdict][0], RESULT[r.verdict][1]);
+  say(example ? 'This router flips like a coin.' : like ? 'Your router keeps flipping.' : RESULT[r.verdict][0], RESULT[r.verdict][1] + (judged && r.moved ? ' The shape also shifted smoothly during the check, as it does when someone moves. That is not a flip and was not counted.' : ''));
   paintSigns(r);
   $('numbers').hidden = !judged;
   if (judged) {
     $('rate').textContent = pct(r.rate);
-    $('coin').textContent = `of neighbouring frames switched. A random coin with the same bias would give ${pct(r.expected)}.`;
+    $('coin').textContent = 'of neighbouring frames switched.' + (Math.min(r.p, 1 - r.p) < 0.02 ? '' : ` A random coin with the same bias would give ${pct(r.expected)}.`);
     $('sideA').textContent = pct(r.p) + ' on side A'; $('sideB').textContent = pct(1 - r.p) + ' on side B';
   }
   $('shapes').hidden = !judged;
   if (judged) {
-    $('time').setAttribute('d', timeline(r));
+    const [black, grey] = timeline(r);
+    $('time').setAttribute('d', black); $('unclear').setAttribute('d', grey);
     $('lineA').setAttribute('d', r.plus ? line(r.plus) : ''); 
     $('lineB').setAttribute('d', r.minus && r.p < 0.995 ? line(r.minus) : '');
   }
   $('basis').textContent = example
     ? 'This is an example. It uses shapes measured with an ipTIME AX2004T, and the order of the frames is simulated.'
-    : `${r.frames.toLocaleString('en')} frames in ${MEASURE_S} seconds. The dots are the last 200. Ripple period ${r.period} subcarriers, median fit ${r.r2.toFixed(2)}.${r.changes ? ` Changes of side: ${r.changes.toLocaleString('en')}, typical jump ${Math.round(r.jump)} of 180 degrees.` : ''}`;
+    : `${r.frames.toLocaleString('en')} frames in ${MEASURE_S} seconds. The dots are the last 200. Ripple period ${r.period} subcarriers, median fit ${r.r2.toFixed(2)}.${r.changes ? ` Changes of side: ${r.changes.toLocaleString('en')}, typical turn ${Math.round(r.jump)} of 180 degrees.` : ''}`;
   $('copy').onclick = async () => {
     const model = $('model').value.trim() || 'My router';
     const what = judged ? `${pct(r.rate)} of neighbouring frames switched (a random coin: ${pct(r.expected)})` : RESULT[r.verdict][0];
@@ -170,7 +171,7 @@ function onLine(l) {
     giveUp(p[1] === '201' ? 'The board cannot find that network. Check the name, and that it is a 2.4 GHz network.'
       : ['2', '15', '202', '204', '205', '210', '211'].includes(p[1]) ? 'The router turned the board away. Check the password. A network that allows only WPA3 may not work.'
         : `The board could not join (reason ${p[1]}).`);
-  } else if (p[0] === 'C' && began && performance.now() - began > SETTLE_S * 1000) {
+  } else if (p[0] === 'C' && began && !$('stepMeasure').hidden && performance.now() - began > SETTLE_S * 1000) {
     const f = parseFrame(l);
     if (f) frames.push(f);
   }
