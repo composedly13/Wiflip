@@ -63,6 +63,13 @@ with sync_playwright() as p:
         assert TITLES[verdict] in title
         assert page.input_value("#password") == ""     # not kept in the page
         assert page.evaluate("sent").count("STOP") == 1  # the board is told to forget it
+        page.fill("#model", " My/router: AX 1 ")
+        with page.expect_download() as saved:
+            page.click("#save")
+        assert saved.value.suggested_filename == "routerflip-recording-My-router-AX-1.csv"
+        page.click("#again")
+        page.click("#form button")
+        assert page.input_value("#model") == ""        # the next check may be of another router
         page.close()
 
     page = start(cases[0], refuse=True)
