@@ -6,11 +6,16 @@
 <title>Does your router flip like a coin?</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
 <style>
-:root{--ink:#17150D;--ground:#FFD23F}
+:root{--ink:#17150D;--ground:#FFD23F;--size:1}
+/* larger screens: the same page, enlarged */
+@media (min-width:1600px) and (min-height:800px){:root{--size:1.2}}
+@media (min-width:1880px) and (min-height:880px){:root{--size:1.35}}
+@media (min-width:2300px) and (min-height:1080px){:root{--size:1.65}}
+@media (min-width:3000px) and (min-height:1500px){:root{--size:2.2}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 20px/1.45 'Bricolage Grotesque',system-ui,sans-serif}
-main{max-width:1280px;min-height:100vh;margin:auto;padding:44px clamp(20px,4vw,52px) 32px;display:flex;flex-direction:column;gap:32px}
+main{zoom:var(--size);max-width:1280px;min-height:calc(100vh / var(--size));margin:auto;padding:44px clamp(20px,4vw,52px) 32px;display:flex;flex-direction:column;gap:32px}
 .top{display:flex;flex-wrap:wrap;gap:48px;align-items:center;align-content:center;flex-grow:1}
 .words{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
 .board{flex:1 1 520px;min-width:0}
