@@ -20,7 +20,8 @@ main{zoom:var(--size);max-width:1280px;min-height:calc(100vh / var(--size));marg
 .words{flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:24px;align-items:flex-start}
 .board{flex:1 1 520px;min-width:0}
 h1{margin:0;font-size:clamp(44px,6vw,80px);line-height:.98;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
-p{margin:0;max-width:500px}
+p{margin:0;max-width:500px;text-wrap:pretty}
+.top p,#coin,#problem{text-wrap:balance}
 svg{display:block;width:100%;height:auto}
 circle{stroke:var(--ink);stroke-width:2.5}
 circle.none{fill:transparent;stroke-opacity:.25}
@@ -28,10 +29,14 @@ circle.dim{fill:#B5932A;stroke-opacity:.4}
 circle.a{fill:var(--ink)}
 circle.b{fill:#fff}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-button{min-height:56px;padding:0 28px;border:2.5px solid var(--ink);border-radius:28px;background:var(--ink);color:#fff;font:600 19px 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
+button{min-height:50px;padding:0 24px;border:2.5px solid var(--ink);border-radius:25px;background:var(--ink);color:#fff;white-space:nowrap;font:600 18px 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
 button.plain{background:transparent;color:var(--ink)}
 button:hover{background:#3A3520}button.plain:hover{background:#F2C02B}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+/* the result: the field and the three buttons share both edges */
+#share,#share label,#after{width:100%;max-width:500px}
+#after{gap:10px}
+#after button{flex:1 1 auto;padding:0 14px;font-size:17px}
 form{display:flex;flex-direction:column;gap:16px;width:min(100%,400px)}
 label{display:flex;flex-direction:column;gap:6px;font-size:17px;font-weight:600}
 input{height:54px;padding:0 16px;border:2.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:400 19px 'Bricolage Grotesque',system-ui,sans-serif;width:100%}
@@ -70,7 +75,7 @@ footer a{color:var(--ink);font-weight:600}
     <div class="row" data-step="measure" id="stepMeasure"><button id="cancel" class="plain">Cancel</button><strong id="left"></strong></div>
     <div data-step="result" class="words">
       <div id="share" class="row"><label>Router model, for the copied text and the file name<input id="model" autocomplete="off" placeholder="My router"></label></div>
-      <div class="row"><button id="again"></button><button id="copy" class="plain">Copy result</button><button id="save" class="plain">Save recording</button></div>
+      <div id="after" class="row"><button id="again"></button><button id="copy" class="plain">Copy result</button><button id="save" class="plain">Save recording</button></div>
     </div>
   </div>
   <div class="board">
