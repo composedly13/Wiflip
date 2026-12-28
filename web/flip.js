@@ -94,7 +94,9 @@ export function rippleSign(t, phase) {
 /* Everything the page shows. verdict:
  *   flips      the sign changes in at least 10% of the neighbouring frames
  *   sometimes  between 2% and 10%
- *   steady     at most 2%
+ *   steady     at most 2%, and at least 98% of the clear frames on one side
+ *   runs       at most 2%, but both sides occur: the ripple moved by about half a period and stayed there
+ *   moved      the same, but the jump is not close to half a period, so it is a change of shape and not a flip
  *   noripple   median R2 under 0.3: there is no ripple whose sign could be read
  *   unclear    a ripple is there, but fewer than half of the frames show it clearly
  * Only neighbouring pairs in which both frames fit with R2 >= 0.7 are counted. */
@@ -120,13 +122,30 @@ export function analyse(frames) {
     }
     if (i && ok && r2[i - 1] >= R2_MIN && frames[i].n - frames[i - 1].n === 1) { pairs++; if (s[i] !== s[i - 1]) sw++; }
   }
+  // How far the ripple moves at a change of side, in degrees: up to 20 clear frames before against 20 after
+  const seq = [];
+  for (let i = 0; i < s.length; i++) if (r2[i] >= R2_MIN) seq.push(i);
+  const jumps = [];
+  for (let j = 1; j < seq.length; j++) {
+    if (s[seq[j]] === s[seq[j - 1]]) continue;
+    const mean = (from, step) => {
+      let c = 0, q = 0;
+      for (let k = from, m = 0; m < 20 && k >= 0 && k < seq.length && s[seq[k]] === s[seq[from]]; k += step, m++) { c += Math.cos(phase[seq[k]]); q += Math.sin(phase[seq[k]]); }
+      return Math.atan2(q, c);
+    };
+    const d = mean(j, 1) - mean(j - 1, -1);
+    jumps.push(Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) * 180 / Math.PI);
+  }
+  const jump = jumps.length ? median(jumps) : null;
   const p = clear ? clearPlus / clear : NaN, rate = pairs ? sw / pairs : NaN, r2med = median(r2), share = clear / s.length;
   let verdict;
   if (r2med < 0.3) verdict = 'noripple';
   else if (share < 0.5 || pairs < 50) verdict = 'unclear';
-  else verdict = rate >= 0.1 ? 'flips' : rate > 0.02 ? 'sometimes' : 'steady';
+  else if (rate > 0.02) verdict = rate >= 0.1 ? 'flips' : 'sometimes';
+  else if (Math.min(p, 1 - p) < 0.02) verdict = 'steady';
+  else verdict = jump >= 135 ? 'runs' : 'moved';
   return {
-    verdict, period, rate, p, expected: 2 * p * (1 - p), r2: r2med, clear: share, frames: s.length, signs: s, r2s: r2,
+    verdict, period, rate, p, expected: 2 * p * (1 - p), r2: r2med, clear: share, frames: s.length, signs: s, r2s: r2, t, jump, changes: jumps.length,
     plus: np ? shape.plus.map((v) => v / np) : null, minus: nm ? shape.minus.map((v) => v / nm) : null,
   };
 }
