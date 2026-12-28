@@ -5,7 +5,7 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-PAGE = (pathlib.Path(__file__).resolve().parents[1] / "dist/routerflip.html").as_uri()
+PAGE = (pathlib.Path(__file__).resolve().parents[1] / "dist/wiflip.html").as_uri()
 TITLES = {"flips": "flips like a coin", "steady": "holds steady", "sometimes": "now and then", "noripple": "No ripple",
           "runs": "then stays", "unclear": "Too unsettled"}
 BOARD = """(() => {
@@ -20,7 +20,7 @@ BOARD = """(() => {
       this.writable = new WritableStream({ write(b) {
         const t = new TextDecoder().decode(b).trim();
         sent.push(t);
-        if (t === 'WHO') { out('boot noise'); out('HELLO,routerflip,0.1.0'); }
+        if (t === 'WHO') { out('boot noise'); out('HELLO,wiflip,0.1.0'); }
         if (t === 'STOP') clearInterval(timer);
         if (!t.startsWith('WIFI')) return;
         if (refuse) { for (let i = 0; i < 5; i++) out('DISC,15'); return; }
@@ -66,7 +66,7 @@ with sync_playwright() as p:
         page.fill("#model", " My/router: AX 1 ")
         with page.expect_download() as saved:
             page.click("#save")
-        assert saved.value.suggested_filename == "routerflip-recording-My-router-AX-1.csv"
+        assert saved.value.suggested_filename == "wiflip-recording-My-router-AX-1.csv"
         page.click("#again")
         page.click("#form button")
         assert page.input_value("#model") == ""        # the next check may be of another router

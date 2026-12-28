@@ -1,10 +1,11 @@
-# routerflip
+# Wiflip
 
 Does your router flip like a coin?
 
-Some Wi-Fi routers change the shape of their signal at random from one frame to the next. A motion sensor that works
-with Wi-Fi can mistake that for a person, even in an empty room. This tool measures it: plug an ESP32-S3 into a
-computer, open one page, and get the answer in under a minute.
+Wiflip (Wi-Fi + flip) tells you. Some Wi-Fi routers change the shape of their signal at random from one frame to the
+next. A motion sensor that works with Wi-Fi can mistake that for a person, even in an empty room. It measures this:
+plug an ESP32-S3 into a computer, open one page, and get the answer in under a minute. It only joins the network you
+name, pings its router and listens to the replies.
 
 **Status:** early test version.
 
@@ -13,7 +14,7 @@ computer, open one page, and get the answer in under a minute.
 You need an ESP32-S3 board that you can spare, a USB cable, and Chrome or Edge on a computer. Safari and Firefox cannot
 talk to the board.
 
-1. Open **https://composedly13.github.io/routerflip/**, or build the page (below) and open `dist/routerflip.html`.
+1. Open **https://composedly13.github.io/Wiflip/**, or build the page (below) and open `dist/wiflip.html`.
 2. **Connect your board** and pick it from the list.
 3. **Install and continue.** This replaces the program on the board. It is needed once.
 4. Enter the name and password of the router's **2.4 GHz** network, and start the check.
@@ -54,7 +55,7 @@ provisional.
 
 ```bash
 npm ci
-python3 build.py          # writes dist/routerflip.html, one file with the page and the firmware
+python3 build.py          # writes dist/wiflip.html, one file with the page and the firmware
 ```
 
 The firmware in `firmware/prebuilt` was built with ESP-IDF 5.4.1. To build it yourself:

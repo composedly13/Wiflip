@@ -77,7 +77,7 @@ function result(r, example) {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([rows.join('\n') + '\n'], { type: 'text/csv' }));
     const model = $('model').value.trim().replace(/[^\p{L}\p{N}._-]+/gu, '-').replace(/^[-.]+|[-.]+$/g, '');
-    link.download = `routerflip-recording${model && '-' + model}.csv`;
+    link.download = `wiflip-recording${model && '-' + model}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   };

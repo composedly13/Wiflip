@@ -51,7 +51,8 @@ export class Device {
   async hasFirmware(tries = 8) {
     let found = false;
     const before = this.onLine;
-    this.onLine = (l) => { if (l.startsWith('HELLO,routerflip,')) found = true; };
+    // routerflip: the first name of the same program
+    this.onLine = (l) => { if (/^HELLO,(wiflip|routerflip),/.test(l)) found = true; };
     try {
       for (let i = 0; i < tries && !found; i++) { await this.send('WHO'); await wait(300); }
     } finally { this.onLine = before; }

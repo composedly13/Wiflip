@@ -1,5 +1,5 @@
 /*
- * routerflip firmware for ESP32-S3.
+ * Wiflip firmware for ESP32-S3.
  *
  * Joins the Wi-Fi network named over USB, pings the router 100 times a second and sends the size of the L-LTF
  * channel estimate of every frame the router sends to this board. The network name and password are kept in RAM
@@ -13,7 +13,7 @@
  *   WIFI <country> <ssid> <password>     starts a measurement; name and password in base64, "-" for no password
  *   STOP                                 leaves the network and wipes the name and password
  * Board to computer
- *   HELLO,routerflip,<version>
+ *   HELLO,wiflip,<version>
  *   CONN,<channel>,<secondary channel>
  *   DISC,<ESP-IDF reason code>
  *   IP
@@ -229,7 +229,7 @@ static void command(char *line, int port)
 {
     s_port = port;
     if (!strcmp(line, "WHO")) {
-        say("HELLO,routerflip," VERSION "\n");
+        say("HELLO,wiflip," VERSION "\n");
     } else if (!strcmp(line, "STOP")) {
         leave();
         say("STOPPED\n");
