@@ -44,6 +44,7 @@ input{height:54px;padding:0 16px;border:2.5px solid var(--ink);border-radius:12p
 .ends{display:flex;justify-content:space-between;font-size:16px;margin-top:6px}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 40px;font-size:16px}
 footer a{color:var(--ink);font-weight:600}
+.words .words{flex:none}
 </style>
 </head>
 <body>
@@ -64,7 +65,7 @@ footer a{color:var(--ink);font-weight:600}
     <div class="row" data-step="measure" id="stepMeasure"><button id="cancel" class="plain">Cancel</button><strong id="left"></strong></div>
     <div data-step="result" class="words">
       <div id="share" class="row"><label>Router model, for the copied text<input id="model" autocomplete="off" placeholder="My router"></label></div>
-      <div class="row"><button id="again"></button><button id="copy" class="plain">Copy result</button></div>
+      <div class="row"><button id="again"></button><button id="copy" class="plain">Copy result</button><button id="save" class="plain">Save recording</button></div>
     </div>
   </div>
   <div class="board">
@@ -73,6 +74,9 @@ footer a{color:var(--ink);font-weight:600}
   </div>
 </div>
 <section data-step="result"><div id="shapes">
+  <h2>The whole check</h2>
+  <p>From the first second to the last. Black is side A, white is side B.</p>
+  <svg viewBox="-1 -1 802 62" role="img" aria-label="Share of side A over time" style="margin-bottom:36px"><rect width="800" height="60" fill="#fff"/><path id="time" fill="#17150D"/><rect width="800" height="60" fill="none" stroke="#17150D" stroke-width="2"/></svg>
   <h2>The two sides</h2>
   <p>Average signal strength across the channel. Solid is side A, dashed is side B. When the router flips, the hills and valleys trade places.</p>
   <svg viewBox="0 0 800 220" role="img" aria-label="Average shape of side A and side B"><path d="M0 218H800" stroke="#17150D" stroke-width="1.5"/><path id="lineA" fill="none" stroke="#17150D" stroke-width="4" stroke-linejoin="round"/><path id="lineB" fill="none" stroke="#17150D" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7"/></svg>

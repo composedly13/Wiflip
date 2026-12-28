@@ -13,11 +13,15 @@ from ripplesign import ripple as rp  # noqa: E402
 rng = np.random.default_rng(3)
 
 
-def case(verdict, p, h2, sch, noise=0.03, n=4000):
-    """p: share of "+" frames, h2: strength of the second chain, sch: secondary channel (0 = buffer from 0 to 31, -32 to -1)."""
+def case(verdict, p, h2, sch, noise=0.03, n=4000, block=0, turn=0):
+    """p: share of "+" frames, h2: strength of the second chain, sch: secondary channel (0 = buffer from 0 to 31, -32 to -1),
+    block: change side every so many frames, turn: turn the ripple by so many degrees at two thirds of the check."""
     k = np.arange(-32, 32)
     s = rng.random(n) < p
-    H = np.exp(0.8j) + np.where(s, 1, -1)[:, None] * h2 * np.exp(-2j * np.pi * k / 16)
+    if block:
+        s = (np.arange(n) // block) % 2 == 0
+    angle = np.radians(np.where(np.arange(n) < 2750, 0, turn))
+    H = np.exp(0.8j) + np.where(s, 1, -1)[:, None] * h2 * np.exp(-2j * np.pi * k / 16) * np.exp(1j * angle)[:, None]
     H = H * (1 + 0.2 * np.cos(k / 20)) + noise * (rng.normal(size=(n, 64)) + 1j * rng.normal(size=(n, 64)))
     H[:, (abs(k) > 26) | (k == 0)] = 0
     a = np.abs(H)
@@ -27,7 +31,7 @@ def case(verdict, p, h2, sch, noise=0.03, n=4000):
     P = rp.best_period(x, max_frames=10**9)[0]
     t = np.arange(n) * 0.0075
     buf = np.concatenate([a[:, 32:], a[:, :32]], 1) if sch == 0 else a
-    return dict(verdict=verdict, sch=sch, a=buf.tolist(), rate=float(np.mean(s[1:] != s[:-1])), exact=verdict != "noripple",
+    return dict(verdict=verdict, sch=sch, a=buf.tolist(), rate=float(np.mean(s[1:] != s[:-1])), exact=verdict not in ("noripple", "moved"),
                 us=((t * 1e6 + 4294000000).astype(np.int64) % 2**32).tolist(),  # the board's 32-bit clock wraps on the way
                 period=P, r2=float(np.median(rp.ripple_fit(x, P)[2])))
 
@@ -39,6 +43,8 @@ cases = [
     case("steady", 0.998, 0.5, 1),
     case("sometimes", 0.975, 0.5, 1),
     case("noripple", 0.5, 0, 0),
+    case("runs", 1, 0.5, 1, block=700),
+    case("moved", 1, 0.5, 1, turn=105),
 ]
 with open(sys.argv[2], "w") as f:
     json.dump(cases, f)
