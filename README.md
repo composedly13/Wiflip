@@ -65,10 +65,12 @@ The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP
 | ipTIME AX2004T | 43% ([stored recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign)) | **flips** |
 | ipTIME AX1500R | 46% to 49% | **flips** |
 | ipTIME N2plus-i | 36% to 47% | **flips** |
-| D-Link DIR-850L (A1) | 26% to 48% | **flips** |
+| D-Link DIR-850L (A1) | 26% to 52% | **flips** |
 | ipTIME AX6008M | 0.1% or less | steady |
 | SK Broadband GW-ME6130 | 0% | steady |
+| ipTIME A8004T | not measurable | no ripple |
 
+The A8004T has four transmit antennas, and its signal showed no ripple that this tool can follow.
 One unit of each model was measured, so another unit or firmware can differ. How each was measured, and what is still
 open, is in the [issues](https://github.com/composedly13/Wiflip/issues).
 
