@@ -65,6 +65,7 @@ The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP
 | ipTIME AX2004T | 43% ([stored recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign)) | **flips** |
 | ipTIME AX1500R | 46% to 49% | **flips** |
 | ipTIME N2plus-i | 36% to 47% | **flips** |
+| D-Link DIR-850L (A1) | 26% to 48% | **flips** |
 | ipTIME AX6008M | 0.1% or less | steady |
 | SK Broadband GW-ME6130 | 0% | steady |
 
