@@ -7,6 +7,10 @@ next. A motion sensor that works with Wi-Fi can mistake that for a person, even 
 plug an ESP32-S3 into a computer, open one page, and get the answer in under a minute. It only joins the network you
 name, pings its router and listens to the replies.
 
+![The result page: "Your router flips like a coin", 200 black and white dots in random order, and 47% of neighbouring frames switched](docs/result.png)
+
+*Result for an ipTIME AX1500R. Each dot is one Wi-Fi frame.*
+
 **Status:** early test version.
 
 ## Use it
@@ -21,6 +25,28 @@ talk to the board.
 
 The name and password go to the board over the cable. They stay in its memory, are never written to its flash, and are
 wiped when the check ends. The recorded signal stays on your computer.
+
+### Read the result
+
+The big number is the share of neighbouring frames that changed sides.
+
+| The page says | Number | Meaning |
+|---|---|---|
+| **Your router flips like a coin**, or **keeps flipping** | 10% or more | The signal changes sides again and again. A motion sensor can read that as movement. |
+| **Your router flips now and then** | 2% to 10% | Some frames change sides. Check again with nobody moving. |
+| **Your router flips, then stays** | 2% or less | The signal stays on one side for a while, then on the other. Each change can look like a short movement. |
+| **Your router holds steady** | 2% or less | The signal stayed on one side during this check. |
+| **No ripple to flip** | none | The signal has no clear ripple, as with a router that has one transmit antenna. |
+| **Too unsettled to tell** | none | Too few frames show the ripple clearly. Move the board or the router's antennas, keep the room still and check again. |
+
+### If something goes wrong
+
+- **The port could not be opened.** Something else is using the board. Close other tabs with this page and any serial
+  monitor, unplug the board, plug it in again and retry.
+- **The board is not in the list.** Try another USB cable; some only charge.
+- **The board does not answer while installing.** Hold BOOT, press RESET once, let go of BOOT, then try again.
+- **The board cannot find or join the network.** Check the name and the password. The ESP32-S3 has no 5 GHz, and a
+  network that allows only WPA3 may not work.
 
 ## What it measures
 
@@ -69,6 +95,7 @@ cd firmware && idf.py build && cd .. && python3 build.py --fresh
 ```
 firmware/   ESP32-S3 program: joins the network, pings the router, sends the CSI amplitudes over USB
 web/        flip.js: the analysis; device.js: USB and installing; app.js, page.html: the page
+docs/       the picture above
 tests/      simulated frames checked against the RippleSign code, and the page run with a pretend board
 ```
 
