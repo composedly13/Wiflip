@@ -9,7 +9,8 @@ name, pings its router and listens to the replies.
 
 ![A check from start to end: connect the board, name the network, wait 30 seconds, and read "Your router flips like a coin", 47%](docs/demo.gif)
 
-*A real check of an ipTIME N2plus-i, replayed in the page. The 30 seconds run at 4x speed.*
+*A real check of an ipTIME N2plus-i, replayed in the page. Each dot is one Wi-Fi frame. The 30 seconds run at 4x
+speed.*
 
 **Status:** early test version.
 
@@ -27,10 +28,6 @@ The name and password go to the board over the cable. They stay in its memory, a
 wiped when the check ends. The recorded signal stays on your computer.
 
 ### Read the result
-
-![The result page: "Your router flips like a coin", 200 black and white dots in random order, and 47% of neighbouring frames switched](docs/result.png)
-
-*Result for an ipTIME AX1500R. Each dot is one Wi-Fi frame.*
 
 The big number is the share of neighbouring frames that changed sides. The limits are provisional.
 
@@ -101,7 +98,7 @@ cd firmware && idf.py build && cd .. && python3 build.py --fresh
 ```
 firmware/   ESP32-S3 program: joins the network, pings the router, sends the CSI amplitudes over USB
 web/        flip.js: the analysis; device.js: USB and installing; app.js, page.html: the page
-docs/       the pictures above
+docs/       the animation above
 tests/      simulated frames checked against the RippleSign code, and the page run with a pretend board
 ```
 
