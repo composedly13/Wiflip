@@ -1,5 +1,9 @@
 // The ripple analysis of the RippleSign paper (ripplesign/io.py and ripple.py), in JavaScript.
 export const SETTLE_S = 5, GAP_S = 1, CAL_S = 10;
+// Used to follow the side of a router that hardly flips. Fainter frames are not counted, but they still show the side.
+// Movement turned the ripple by at most 18 degrees a frame, so it needs more than 5 frames (50 ms) for the 90 degrees that
+// separate the sides: after a shorter gap, a frame on the other side has really changed sides.
+const FAINT_R2 = 0.25, SHORT_S = 0.05;
 // Frames that fit at least this well are judged. In a recording of a router that flips, the turn between neighbouring
 // frames was practically never between 45 and 135 degrees down to a fit of 0.5 (2 of about 7,200 pairs from 0.5 to 0.7).
 export const R2_MIN = 0.5;
@@ -83,12 +87,12 @@ export function bestPeriod(X, max = 1500) {
  * room. Here the axis follows the ripple from frame to frame (it is averaged over the last few clear frames), so that
  * a person who moves shifts the axis and is not counted as a flip: movement turned the ripple by at most 18 degrees
  * between neighbouring frames in our test, a flip turns it by about 180. */
-export function rippleSign(t, phase, r2, gap = GAP_S) {
+export function rippleSign(t, phase, r2, gap = GAP_S, min = R2_MIN) {
   const s = new Int8Array(phase.length);
   let c = 0, q = 0, axis = null, side = 1, last = 0;
   for (let i = 0; i < phase.length; i++) {
-    if (r2[i] < R2_MIN) { s[i] = side; continue; }
-    if (axis === null || (gap === 0 ? r2[i - 1] < R2_MIN : t[i] - last > gap)) { // start, or after a long unclear stretch: carry on with the same side
+    if (r2[i] < min) { s[i] = side; continue; }
+    if (axis === null || t[i] - last > gap) { // start, or after a long unclear stretch: carry on with the same side
       c = Math.cos(2 * phase[i]); q = Math.sin(2 * phase[i]);
       axis = phase[i] + (side > 0 ? 0 : Math.PI);
     } else side = Math.cos(phase[i] - axis) >= 0 ? 1 : -1;
@@ -117,8 +121,8 @@ export function analyse(frames) {
   if (X.length < 50 || X[0].length < 20) return null;
   const period = bestPeriod(X), { phase, r2 } = fitRipple(X, period), rippleS = rippleSign(t, phase, r2);
   const flipRate = (v) => { let m = 0, n = 0; for (let i = 1; i < v.length; i++) if (r2[i] >= R2_MIN && r2[i - 1] >= R2_MIN) { n++; if (v[i] !== v[i - 1]) m++; } return n ? m / n : 0; };
-  // A router that hardly flips: movement during unclear frames must not change the side either
-  const s = flipRate(rippleS) > 0.02 ? rippleS : rippleSign(t, phase, r2, 0);
+  // A router that hardly flips: movement during a longer unclear stretch must not change the side either
+  const s = flipRate(rippleS) > 0.02 ? rippleS : rippleSign(t, phase, r2, SHORT_S, FAINT_R2);
   let plus = 0, cal = 0;
   for (let i = 0; i < s.length && t[i] - t[0] < CAL_S; i++) { cal++; if (s[i] > 0) plus++; }
   if (plus / cal < 0.5) for (let i = 0; i < s.length; i++) s[i] = -s[i];
@@ -145,6 +149,9 @@ export function analyse(frames) {
     if (i && r2[i - 1] >= R2_MIN && s[i] !== s[i - 1]) jumps.push(turn(phase[i] - phase[i - 1]));
   }
   for (let i = 0; i < s.length; i++) if (r2[i] >= R2_MIN && turn(phase[i] + (s[i] > 0 ? 0 : Math.PI) - Math.atan2(q2, c2)) > 25) far++;
+  // Short visits to the other side, of at least 3 frames
+  let away = 0;
+  for (let i = 0, run = 0; i <= s.length; i++) { if (i < s.length && s[i] < 0) run++; else { if (run >= 3) away++; run = 0; } }
   const jump = jumps.length ? median(jumps) : null, moved = clear > 0 && far / clear > 0.02;
   const p = clear ? clearPlus / clear : NaN, rate = pairs ? sw / pairs : NaN, r2med = median(r2), share = clear / s.length;
   let verdict;
@@ -154,7 +161,7 @@ export function analyse(frames) {
   else if (rate > 0.02) verdict = rate >= 0.1 ? 'flips' : 'sometimes';
   else verdict = Math.min(p, 1 - p) < 0.02 ? 'steady' : 'runs';
   return {
-    verdict, period, rate, p, expected: 2 * p * (1 - p), r2: r2med, clear: share, frames: s.length, signs: s, r2s: r2, t, jump, moved, changes: jumps.length,
+    verdict, period, rate, p, expected: 2 * p * (1 - p), r2: r2med, clear: share, frames: s.length, signs: s, r2s: r2, t, jump, moved, away, changes: jumps.length,
     plus: np ? shape.plus.map((v) => v / np) : null, minus: nm ? shape.minus.map((v) => v / nm) : null,
   };
 }

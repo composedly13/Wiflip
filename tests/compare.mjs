@@ -8,6 +8,7 @@ for (const c of JSON.parse(fs.readFileSync(process.argv[2]))) {
   const r = analyse(frames);
   console.log(`${c.verdict}: found ${r.verdict}, rate ${r.rate.toFixed(4)} (true ${c.rate.toFixed(4)}), period ${r.period}, fit ${r.r2.toFixed(3)}`);
   assert.equal(r.verdict, c.verdict);
+  if (c.away) assert.equal(r.away, c.away);
   assert.equal(r.period, c.period);
   assert(Math.abs(r.r2 - c.r2) < 0.002);
   if (c.exact) assert(Math.abs(r.rate - c.rate) < 1e-9);

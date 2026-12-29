@@ -39,7 +39,7 @@ function problem(text) { $('problem').textContent = text; $('problem').hidden = 
 const RESULT = {
   flips: ['Your router flips like a coin.', 'The Wi-Fi signal keeps switching between two shapes, frame by frame. A sensor that compares frames can read this as movement, even in an empty room.'],
   sometimes: ['Your router flips now and then.', 'Most frames keep the same shape, and some switch. Run the check once more with nobody moving to see if it stays that way.'],
-  steady: ['Your router holds steady.', 'The signal has a ripple, and it stays on the same side. The router does not add false movement here.'],
+  steady: ['Your router holds steady.', 'The signal has a ripple, and it stays on the same side. The router does not flip at random.'],
   runs: ['Your router flips, then stays.', 'The signal keeps one shape for a while and then switches to the mirrored one. Each switch can look like a short movement.'],
   noripple: ['No ripple to flip.', 'The signal shows no clear ripple, so there is nothing that could switch sides. A router with one transmit antenna looks like this.'],
   unclear: ['Too unsettled to tell.', 'There is a ripple, but too few frames show it clearly. Move the board, keep the room still and check again.'],
@@ -47,7 +47,7 @@ const RESULT = {
 function result(r, example) {
   const judged = ['flips', 'sometimes', 'steady', 'runs'].includes(r.verdict);
   const like = r.verdict === 'flips' && Math.abs(r.rate - r.expected) > 0.1;
-  say(example ? 'This router flips like a coin.' : like ? 'Your router keeps flipping.' : RESULT[r.verdict][0], RESULT[r.verdict][1] + (judged && r.moved ? ' The shape also shifted smoothly during the check, as it does when someone moves. That is not a flip and was not counted.' : ''));
+  say(example ? 'This router flips like a coin.' : like ? 'Your router keeps flipping.' : RESULT[r.verdict][0], RESULT[r.verdict][1] + (r.verdict === 'steady' && r.away ? ` ${r.away === 1 ? 'Once' : r.away === 2 ? 'Twice' : r.away + ' times'} it took another shape for a moment, which can look like a short movement.` : '') + (judged && r.moved ? ' The shape also shifted smoothly during the check, as it does when someone moves. That is not a flip and was not counted.' : ''));
   paintSigns(r);
   $('numbers').hidden = !judged;
   if (judged) {
