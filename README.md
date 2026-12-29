@@ -35,7 +35,7 @@ The big number is the share of neighbouring frames that changed sides.
 | **Your router flips like a coin**, or **keeps flipping** | 10% or more | The signal changes sides again and again. A motion sensor can read that as movement. |
 | **Your router flips now and then** | 2% to 10% | Some frames change sides. Check again with nobody moving. |
 | **Your router flips, then stays** | 2% or less | The signal stays on one side for a while, then on the other. Each change can look like a short movement. |
-| **Your router holds steady** | 2% or less | The signal stayed on one side during this check. |
+| **Your router holds steady** | 2% or less | The signal stayed on one side during this check, except for moments that the page then mentions. |
 | **No ripple to flip** | none | The signal has no clear ripple, as with a router that has one transmit antenna. |
 | **Too unsettled to tell** | none | Too few frames show the ripple clearly. Move the board or the router's antennas, keep the room still and check again. |
 
@@ -67,6 +67,7 @@ The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP
 | SK Broadband router (model not read), two positions, partition walls in between | 0% and 0% | steady |
 | ipTIME AX1500R, measured with this tool, two checks at 40 MHz | 46.1% and 48.8% | flips |
 | The same at 20 MHz, with space-time coding (STBC) on and off | 48.1% and 47.1% | flips |
+| ipTIME AX6008M (four transmit antennas), measured with this tool, two checks | 0.1% and 0% | steady; in the first check it took another shape twice, for 10 frames |
 | ipTIME AX2004T, stored [recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign) of someone walking | 43.1% | flips |
 
 The code of the paper gives 46.1% for the first check of the AX1500R and 43.1% for the AX2004T, counting neighbouring frames with a clear
