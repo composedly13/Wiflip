@@ -14,7 +14,7 @@ name, pings its router and listens to the replies.
 You need an ESP32-S3 board that you can spare, a USB cable, and Chrome or Edge on a computer. Safari and Firefox cannot
 talk to the board.
 
-1. Open **https://composedly13.github.io/Wiflip/**, or build the page (below) and open `dist/wiflip.html`.
+1. Open **https://wiflip.acvi.net/**, or build the page (below) and open `dist/wiflip.html`.
 2. **Connect your board** and pick it from the list.
 3. **Install and continue.** This replaces the program on the board. It is needed once.
 4. Enter the name and password of the router's **2.4 GHz** network, and start the check.
