@@ -29,6 +29,8 @@ circle.none{fill:transparent;stroke-opacity:.25}
 circle.dim{fill:#B5932A;stroke-opacity:.4}
 circle.a{fill:var(--ink)}
 circle.b{fill:#fff}
+/* keep the colors that carry meaning when the page is printed or saved as a PDF */
+#dots,.sides i,#shapes svg,#again{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 button{min-height:50px;padding:0 24px;border:2.5px solid var(--ink);border-radius:25px;background:var(--ink);color:#fff;white-space:nowrap;font:600 18px 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
 button.plain{background:transparent;color:var(--ink)}
