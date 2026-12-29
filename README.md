@@ -28,7 +28,7 @@ wiped when the check ends. The recorded signal stays on your computer.
 
 ### Read the result
 
-The big number is the share of neighbouring frames that changed sides.
+The big number is the share of neighbouring frames that changed sides. The limits are provisional.
 
 | The page says | Number | Meaning |
 |---|---|---|
@@ -58,26 +58,18 @@ at random, that share is 2*p*(1 − *p*).
 
 The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP32-CSI-RippleSign).
 
-## What has been checked
+## Routers measured
 
-| Signal | Neighbouring frames that switched | Result |
+| Router | Neighbouring frames that switched | Result |
 |---|---|---|
-| Campus access point (model not identified), measured with this tool, sitting still | 0% | steady |
-| The same, someone moving next to the board | 0% | steady |
-| SK Broadband GW-ME6130 (made by Mercury), two positions, partition walls in between | 0% and 0% | steady |
-| ipTIME AX1500R, measured with this tool, two checks at 40 MHz | 46.1% and 48.8% | flips |
-| The same at 20 MHz, with space-time coding (STBC) on and off | 48.1% and 47.1% | flips |
-| ipTIME N2plus-i, measured with this tool, two checks | 47.3% and 36.3% | flips |
-| ipTIME AX6008M (four transmit antennas), measured with this tool, two checks | 0.1% and 0% | steady; in the first check it took another shape twice, for 10 frames |
-| ipTIME AX2004T, stored [recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign) of someone walking | 43.1% | flips |
+| ipTIME AX2004T | 43% ([stored recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign)) | **flips** |
+| ipTIME AX1500R | 46% to 49% | **flips** |
+| ipTIME N2plus-i | 36% to 47% | **flips** |
+| ipTIME AX6008M | 0.1% or less | steady |
+| SK Broadband GW-ME6130 | 0% | steady |
 
-The code of the paper gives 46.1% for the first check of the AX1500R and 43.1% for the AX2004T, counting neighbouring frames with a clear
-ripple as this tool does. In the two recordings of the campus access point, movement turned the ripple by at most 18
-degrees between neighbouring clear frames; a flip turns it by about 180.
-
-The two sides have no fixed name. If someone moves enough to shift the ripple by half a period, A and B trade places;
-the switching rate stays the same. The limits of the verdict (10% and more: flips, 2% and less: steady) are
-provisional.
+One unit of each model was measured, so another unit or firmware can differ. How each was measured, and what is still
+open, is in the [issues](https://github.com/composedly13/Wiflip/issues).
 
 ## Build
 
