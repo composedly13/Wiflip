@@ -7,9 +7,9 @@ next. A motion sensor that works with Wi-Fi can mistake that for a person, even 
 plug an ESP32-S3 into a computer, open one page, and get the answer in under a minute. It only joins the network you
 name, pings its router and listens to the replies.
 
-![The result page: "Your router flips like a coin", 200 black and white dots in random order, and 47% of neighbouring frames switched](docs/result.png)
+![A check from start to end: connect the board, name the network, wait 30 seconds, and read "Your router flips like a coin", 47%](docs/demo.gif)
 
-*Result for an ipTIME AX1500R. Each dot is one Wi-Fi frame.*
+*A real check of an ipTIME N2plus-i, replayed in the page. The 30 seconds run at 4x speed.*
 
 **Status:** early test version.
 
@@ -27,6 +27,10 @@ The name and password go to the board over the cable. They stay in its memory, a
 wiped when the check ends. The recorded signal stays on your computer.
 
 ### Read the result
+
+![The result page: "Your router flips like a coin", 200 black and white dots in random order, and 47% of neighbouring frames switched](docs/result.png)
+
+*Result for an ipTIME AX1500R. Each dot is one Wi-Fi frame.*
 
 The big number is the share of neighbouring frames that changed sides. The limits are provisional.
 
@@ -61,7 +65,7 @@ The method comes from this preprint, which has not been peer-reviewed:
 > Taeyoun Kim, "Frame-Preserving Correction of Random Ripple Sign Inversion in ESP32 Wi-Fi Channel State Information
 > for Device-Free Human Motion Sensing," Preprints.org, 2026. [Paper](https://www.preprints.org/manuscript/202612.3149/v1) |
 > [Code](https://github.com/composedly13/ESP32-CSI-RippleSign) |
-> [Video, 8 min](https://www.youtube.com/watch?v=BVqrXWy6JRI)
+> [Video about the paper, 8 min](https://www.youtube.com/watch?v=BVqrXWy6JRI)
 
 ## Routers measured
 
@@ -97,7 +101,7 @@ cd firmware && idf.py build && cd .. && python3 build.py --fresh
 ```
 firmware/   ESP32-S3 program: joins the network, pings the router, sends the CSI amplitudes over USB
 web/        flip.js: the analysis; device.js: USB and installing; app.js, page.html: the page
-docs/       the picture above
+docs/       the pictures above
 tests/      simulated frames checked against the RippleSign code, and the page run with a pretend board
 ```
 
