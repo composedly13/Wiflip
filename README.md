@@ -67,6 +67,7 @@ The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP
 | SK Broadband router (model not read), two positions, partition walls in between | 0% and 0% | steady |
 | ipTIME AX1500R, measured with this tool, two checks at 40 MHz | 46.1% and 48.8% | flips |
 | The same at 20 MHz, with space-time coding (STBC) on and off | 48.1% and 47.1% | flips |
+| ipTIME N2plus-i, measured with this tool, two checks | 47.3% and 36.3% | flips |
 | ipTIME AX6008M (four transmit antennas), measured with this tool, two checks | 0.1% and 0% | steady; in the first check it took another shape twice, for 10 frames |
 | ipTIME AX2004T, stored [recording](https://huggingface.co/datasets/TaeyounKim/ESP32-CSI-RippleSign) of someone walking | 43.1% | flips |
 
