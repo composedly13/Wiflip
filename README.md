@@ -56,7 +56,12 @@ second and records the channel estimate (CSI) of every reply. The page fits the 
 often neighbouring frames are on different sides. If a frame is on side A with probability *p* and every frame is drawn
 at random, that share is 2*p*(1 − *p*).
 
-The method comes from [ESP32-CSI-RippleSign](https://github.com/composedly13/ESP32-CSI-RippleSign).
+The method comes from this preprint, which has not been peer-reviewed:
+
+> Taeyoun Kim, "Frame-Preserving Correction of Random Ripple Sign Inversion in ESP32 Wi-Fi Channel State Information
+> for Device-Free Human Motion Sensing," Preprints.org, 2026. [Paper](https://www.preprints.org/manuscript/202612.3149/v1) |
+> [Code](https://github.com/composedly13/ESP32-CSI-RippleSign) |
+> [Video, 8 min](https://www.youtube.com/watch?v=BVqrXWy6JRI)
 
 ## Routers measured
 
